@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="HILSET — Abyss Protocol. Видео, GIF и четыре скриншота проекта.">
+  <title>Abyss Protocol — HILSET</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/bg-optimized-poster.jpg" as="image">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body id="top" data-project="abyss-protocol">
+  <div class="background" aria-hidden="true">
+    <video id="bgVideo" class="background__video" autoplay muted loop playsinline preload="metadata" poster="assets/bg-optimized-poster.jpg">
+      <source src="assets/bg-optimized.mp4" type="video/mp4">
+    </video>
+    <div class="background__vignette"></div>
+    <canvas id="glb" aria-hidden="true"></canvas>
+    <canvas id="webgl" aria-hidden="true"></canvas>
+  </div>
+  <button id="bgPlay" class="background__play" type="button" hidden data-i18n="playBackground">▶ Фон</button>
+  <nav id="nav" class="nav">
+    <a class="brand" href="index.html" aria-label="HILSET home"><span class="brand__mark">H</span><span>HILSET</span></a>
+    <div class="nav__links">
+      <a href="index.html#works" data-i18n="navWorks">Работы</a>
+      <a href="https://t.me/dorzdorz" target="_blank" rel="noopener noreferrer" data-i18n="telegram">Telegram</a>
+      <div class="language" role="group" aria-label="Язык сайта" data-i18n-aria="languageLabel">
+        <button type="button" data-lang="ru" aria-pressed="true">RU</button><span>/</span><button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </nav>
+  <main class="project-main">
+    <a class="project-back" href="index.html#works" data-i18n="backWorks">← Все работы</a>
+    <header class="project-header" data-reveal>
+      <p class="project-kicker">HILSET / <span data-i18n="category-abyss-protocol">02 · Systems</span></p>
+      <h1 class="project-title" data-i18n="project-abyss-protocol-title">Abyss Protocol</h1>
+      <p class="project-description" data-i18n="project-abyss-protocol-description">Орбитальная станция · rescue-миссия</p>
+      <div class="project-meta"><span data-i18n="category-abyss-protocol">02 · Systems</span><span>04 SCREENSHOTS</span><span>VIDEO + GIF</span></div>
+    </header>
+    <section class="project-preview-grid" aria-label="Project media" data-reveal>
+      <div class="project-preview">
+        <span class="project-preview__label" data-i18n="projectVideoLabel">Анимация проекта</span>
+        <video id="projectVideo" class="project-video" controls autoplay muted loop playsinline preload="auto" poster="assets/projects/abyss-protocol/shot-1.webp" data-i18n-aria="projectVideoLabel" aria-label="Анимация проекта">
+          <source src="assets/projects/abyss-protocol/demo.webm" type="video/webm">
+          <source src="assets/projects/abyss-protocol/demo.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="project-preview">
+        <span class="project-preview__label" data-i18n="gifLabel">GIF · короткий цикл</span>
+        <img class="project-gif" src="assets/projects/abyss-protocol/demo-small.gif" alt="Abyss Protocol — GIF" data-i18n-alt="gifLabel" data-project="abyss-protocol" data-gif="true" loading="lazy" width="320" height="180">
+      </div>
+    </section>
+    <section class="project-gallery-section" data-reveal>
+      <div class="project-gallery-heading"><h2 data-i18n="projectGalleryLabel">Скриншоты проекта</h2><span data-i18n="screenshotCount">04 / SCREENSHOTS</span></div>
+      <div class="project-gallery" id="projectGallery">
+          <button class="project-gallery__item" type="button" data-i18n-aria="screenshotLabel" aria-label="Открыть скриншот">
+            <img src="assets/projects/abyss-protocol/shot-1.webp" alt="Abyss Protocol — скриншот 1" data-i18n-alt="screenshots" data-project="abyss-protocol" data-shot="1" loading="lazy" decoding="async" width="1280" height="720">
+          </button>
+          <button class="project-gallery__item" type="button" data-i18n-aria="screenshotLabel" aria-label="Открыть скриншот">
+            <img src="assets/projects/abyss-protocol/shot-2.webp" alt="Abyss Protocol — скриншот 2" data-i18n-alt="screenshots" data-project="abyss-protocol" data-shot="2" loading="lazy" decoding="async" width="1280" height="720">
+          </button>
+          <button class="project-gallery__item" type="button" data-i18n-aria="screenshotLabel" aria-label="Открыть скриншот">
+            <img src="assets/projects/abyss-protocol/shot-3.webp" alt="Abyss Protocol — скриншот 3" data-i18n-alt="screenshots" data-project="abyss-protocol" data-shot="3" loading="lazy" decoding="async" width="1280" height="720">
+          </button>
+          <button class="project-gallery__item" type="button" data-i18n-aria="screenshotLabel" aria-label="Открыть скриншот">
+            <img src="assets/projects/abyss-protocol/shot-4.webp" alt="Abyss Protocol — скриншот 4" data-i18n-alt="screenshots" data-project="abyss-protocol" data-shot="4" loading="lazy" decoding="async" width="1280" height="720">
+          </button>
+      </div>
+    </section>
+    <nav class="project-next" aria-label="Project navigation">
+      <a href="index.html#works" data-i18n="backWorks">← Все работы</a>
+      <a href="project-pixel-forge.html"><span data-i18n="nextProject">Следующий проект</span><br><strong>Pixel Forge →</strong></a>
+    </nav>
+  </main>
+  <footer class="footer">
+    <a class="brand" href="index.html#top"><span class="brand__mark">H</span><span>HILSET</span></a>
+    <a class="footer__telegram" href="https://t.me/dorzdorz" target="_blank" rel="noopener noreferrer" data-i18n="discuss">Обсудить в Telegram ↗</a>
+    <a class="footer__top" href="index.html#top" data-i18n="footerTop">Наверх ↑</a>
+  </footer>
+  <script src="js/i18n.js"></script>
+  <script src="js/main.bundle.js"></script>
+  <script src="js/project.js"></script>
+</body>
+</html>
