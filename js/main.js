@@ -54,26 +54,26 @@ function initBackgroundVideo() {
   const onScroll = () => nav?.classList.toggle('is-scrolled', window.scrollY > 32);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  const bgPlay = document.getElementById('bgPlay');
-  const updateBgPlay = () => { if (bgPlay && video) bgPlay.hidden = !video.paused; };
   if (!video) return;
+
+  /* The background is intentional motion, not a reduced-motion fallback. */
+  video.muted = true;
+  video.defaultMuted = true;
+  video.autoplay = true;
+  video.loop = true;
   const playBackground = () => {
     const result = video.play();
     if (result && typeof result.catch === 'function') result.catch(() => {});
   };
-  video.addEventListener('play', () => { if (bgPlay) bgPlay.hidden = true; });
-  video.addEventListener('pause', updateBgPlay);
-  bgPlay?.addEventListener('click', playBackground);
-  if (reduceMotion) {
-    video.pause();
-    video.removeAttribute('autoplay');
-  } else {
-    playBackground();
-    const retry = () => playBackground();
-    window.addEventListener('pointerdown', retry, { once: true });
-    window.addEventListener('keydown', retry, { once: true });
-  }
-  updateBgPlay();
+  const retry = () => playBackground();
+  video.addEventListener('canplay', retry);
+  video.addEventListener('loadeddata', retry);
+  window.addEventListener('pointerdown', retry, { once: true });
+  window.addEventListener('keydown', retry, { once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) retry();
+  });
+  playBackground();
 }
 
 function initPointer() {

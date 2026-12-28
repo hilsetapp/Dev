@@ -13,7 +13,7 @@ python3 -m http.server 8001
 - Главная страница и шесть отдельных страниц проектов (без модальных окон).
 - RU/EN переключатель; выбор сохраняется в `localStorage` между страницами.
 - Видео, GIF и четыре скриншота для каждого из шести проектов.
-- Оптимизированный фон `assets/bg-optimized.mp4` и постер.
+- Исходный фон `assets/bg.mp4` и постер `assets/bg-poster.jpg` без перекодирования.
 - Оптимизированный GLB `assets/forest.glb`; для прямого открытия через `file://` используется `assets/forest-data.js`.
 - Локальные Three.js/GLTFLoader и шрифты; внешние CDN не нужны.
 - Telegram: https://t.me/dorzdorz
