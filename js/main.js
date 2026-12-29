@@ -3,10 +3,12 @@ import { GLTFLoader } from '../vendor/GLTFLoader.js';
 
 const reduceMotion = window.HILSET_FORCE_MOTION ? false : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
-const canPointer = !reduceMotion && !isTouch;
+const canPointer = !isTouch;
 const assetBase = window.HILSET_BASE || './';
 const pointer = { x: 0, y: 0 };
 const smooth = { x: 0, y: 0 };
+/* The 3D scene is intentional content. It has its own visible pause control. */
+let motion3D = true;
 
 /* Legacy standalone files can still contain data-URI videos. */
 const mediaBlobUrls = new Map();
@@ -122,6 +124,14 @@ function createScene() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(0, 0, 7);
+  const ambient = new THREE.AmbientLight(0xbfdda4, 0.65);
+  scene.add(ambient);
+  const keyLight = new THREE.DirectionalLight(0xe0f0d2, 1.4);
+  keyLight.position.set(4, 5, 6);
+  scene.add(keyLight);
+  const rimLight = new THREE.PointLight(0x6f8f5e, 1.8, 24);
+  rimLight.position.set(-4, -2, 4);
+  scene.add(rimLight);
   const group = new THREE.Group();
   scene.add(group);
   let baseX = window.innerWidth < 760 ? 0 : 2.25;
@@ -135,6 +145,11 @@ function createScene() {
     return material;
   };
   const geometry = new THREE.IcosahedronGeometry(1.45, 1);
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.42, 2), registerFade(new THREE.MeshStandardMaterial({
+    color: 0x1d2b18, metalness: 0.45, roughness: 0.35, transparent: true, opacity: 0.2,
+    side: THREE.DoubleSide, depthWrite: false
+  })));
+  group.add(core);
   const edges = new THREE.LineSegments(geometry, registerFade(new THREE.LineBasicMaterial({ color: 0xbfdda4, transparent: true, opacity: 0.88 })));
   group.add(edges);
   const inner = new THREE.Mesh(geometry, registerFade(new THREE.MeshBasicMaterial({ color: 0x6f8f5e, wireframe: true, transparent: true, opacity: 0.13 })));
@@ -143,6 +158,23 @@ function createScene() {
   group.add(vertices);
   const shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.05, 0)), registerFade(new THREE.LineBasicMaterial({ color: 0x6f8f5e, transparent: true, opacity: 0.32 })));
   group.add(shell);
+  const makeOrbit = (radius, color, opacity) => {
+    const points = [];
+    for (let i = 0; i < 160; i += 1) {
+      const angle = (i / 160) * Math.PI * 2;
+      points.push(new THREE.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, 0));
+    }
+    const orbit = new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints(points),
+      registerFade(new THREE.LineBasicMaterial({ color, transparent: true, opacity }))
+    );
+    group.add(orbit);
+    return orbit;
+  };
+  const orbitA = makeOrbit(1.9, 0xbfdda4, 0.52);
+  orbitA.rotation.set(1.15, 0.25, 0.35);
+  const orbitB = makeOrbit(2.15, 0x6f8f5e, 0.34);
+  orbitB.rotation.set(0.45, 1.1, -0.55);
   const shards = [];
   const shardData = [
     { position: [2.7, 1.3, 0.4], size: 0.38, color: 0xbfdda4, speed: 0.7 },
@@ -156,6 +188,16 @@ function createScene() {
     shard.userData.speed = data.speed;
     group.add(shard);
     shards.push(shard);
+  });
+  const satellites = [];
+  [[1.9, 0.65, 0, 0xbfdda4], [2.15, -0.48, 2.1, 0x9fbd88]].forEach(([radius, speed, phase, color]) => {
+    const satellite = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.12, 0)),
+      registerFade(new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 }))
+    );
+    satellite.userData = { radius, speed, phase };
+    group.add(satellite);
+    satellites.push(satellite);
   });
   const particleCount = window.innerWidth < 760 ? 100 : 220;
   const positions = new Float32Array(particleCount * 3);
@@ -188,26 +230,44 @@ function createScene() {
   window.addEventListener('resize', onResize);
   const render = (time, mouse, scroll) => {
     const t = time * 0.001;
-    group.position.x = baseX + mouse.x * 0.3;
-    group.position.y = baseY - Math.min(scroll, 4) * 0.12 - mouse.y * 0.18;
-    group.rotation.y = t * 0.16 + mouse.x * 0.35;
-    group.rotation.x = -0.08 + mouse.y * 0.22;
-    group.scale.setScalar(1 + Math.sin(t * 0.8) * 0.015);
-    inner.rotation.y = -t * 0.22;
-    inner.rotation.x = t * 0.12;
+    group.position.x = baseX + mouse.x * 0.55;
+    group.position.y = baseY - Math.min(scroll, 4) * 0.12 - mouse.y * 0.35;
+    group.rotation.y = t * 0.32 + mouse.x * 0.55;
+    group.rotation.x = -0.08 + Math.sin(t * 0.31) * 0.12 + mouse.y * 0.34;
+    group.rotation.z = Math.sin(t * 0.23) * 0.08;
+    group.scale.setScalar(1 + Math.sin(t * 0.8) * 0.025);
+    core.rotation.y = t * 0.08;
+    core.rotation.x = -t * 0.06;
+    inner.rotation.y = -t * 0.42;
+    inner.rotation.x = t * 0.24;
+    inner.rotation.z = t * 0.1;
     vertices.rotation.copy(inner.rotation);
-    shell.rotation.y = -t * 0.1;
-    shell.rotation.x = t * 0.06;
+    shell.rotation.y = -t * 0.22;
+    shell.rotation.x = t * 0.14;
+    shell.rotation.z = -t * 0.08;
+    orbitA.rotation.x = 1.15 + Math.sin(t * 0.4) * 0.16;
+    orbitA.rotation.z = 0.35 + t * 0.38;
+    orbitB.rotation.y = 1.1 + Math.cos(t * 0.33) * 0.18;
+    orbitB.rotation.z = -0.55 - t * 0.29;
     shards.forEach((shard, index) => {
-      shard.rotation.x += 0.004 * shard.userData.speed;
-      shard.rotation.y += 0.006 * shard.userData.speed;
-      shard.position.y += Math.sin(t * 0.7 + index) * 0.0015;
+      shard.rotation.x = t * 0.35 * shard.userData.speed + index;
+      shard.rotation.y = t * 0.5 * shard.userData.speed;
+      shard.position.x = shardData[index].position[0] + Math.sin(t * 0.4 + index) * 0.12;
+      shard.position.y = shardData[index].position[1] + Math.sin(t * 0.7 + index) * 0.12;
     });
-    particles.rotation.y = t * 0.018;
+    satellites.forEach((satellite, index) => {
+      const data = satellite.userData;
+      const angle = t * data.speed + data.phase;
+      satellite.position.set(Math.cos(angle) * data.radius, Math.sin(angle) * data.radius, Math.sin(angle * 1.7) * 0.45);
+      satellite.rotation.x = t * 0.8 + index;
+      satellite.rotation.y = t * 1.1;
+    });
+    particles.rotation.y = t * 0.06;
+    particles.rotation.x = Math.sin(t * 0.1) * 0.04;
     fadeMaterials.forEach(material => { material.opacity = material.userData.baseOpacity; });
     canvas.style.opacity = String(baseOpacity);
-    camera.position.x = mouse.x * 0.18;
-    camera.position.y = -mouse.y * 0.18;
+    camera.position.x = mouse.x * 0.28;
+    camera.position.y = -mouse.y * 0.28;
     camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
   };
@@ -290,12 +350,13 @@ function createGlbScene() {
   window.addEventListener('resize', onResize);
   const render = (time, mouse, scroll) => {
     const t = time * 0.001;
-    group.rotation.y = mouse.x * 0.22 + Math.sin(t * 0.08) * 0.025;
-    group.rotation.x = mouse.y * 0.1;
-    group.position.x = mouse.x * 0.55;
-    group.position.y = -scroll * 0.12 - mouse.y * 0.18;
-    camera.position.x = mouse.x * 0.35;
-    camera.position.y = 3 - mouse.y * 0.2;
+    group.rotation.y = mouse.x * 0.38 + Math.sin(t * 0.08) * 0.04;
+    group.rotation.x = mouse.y * 0.18;
+    group.rotation.z = Math.sin(t * 0.12) * 0.025;
+    group.position.x = mouse.x * 0.8;
+    group.position.y = -scroll * 0.12 - mouse.y * 0.28;
+    camera.position.x = mouse.x * 0.45;
+    camera.position.y = 3 - mouse.y * 0.28;
     camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
   };
@@ -309,8 +370,10 @@ initBackgroundVideo();
 initPointer();
 
 let frameId = null;
+let lastFrameTime = 0;
 function frame(time) {
-  if (document.hidden) { frameId = null; return; }
+  if (document.hidden || !motion3D) { frameId = null; return; }
+  lastFrameTime = time;
   smooth.x += (pointer.x - smooth.x) * 0.055;
   smooth.y += (pointer.y - smooth.y) * 0.055;
   const scroll = window.scrollY / window.innerHeight;
@@ -323,14 +386,44 @@ function frame(time) {
   frameId = requestAnimationFrame(frame);
 }
 function startFrame() {
-  if (!reduceMotion && frameId === null && !document.hidden) frameId = requestAnimationFrame(frame);
+  if (motion3D && frameId === null && !document.hidden) frameId = requestAnimationFrame(frame);
 }
+function stopFrame() {
+  if (frameId !== null) cancelAnimationFrame(frameId);
+  frameId = null;
+}
+function renderStaticFrame() {
+  const scroll = window.scrollY / window.innerHeight;
+  glbScene?.render(lastFrameTime, smooth, scroll);
+  scene?.render(lastFrameTime, smooth, scroll);
+}
+function setMotion3D(enabled) {
+  motion3D = Boolean(enabled);
+  const toggle = document.getElementById('motionToggle');
+  if (toggle) {
+    toggle.setAttribute('aria-pressed', String(motion3D));
+    toggle.title = motion3D ? 'Пауза 3D / Pause 3D' : 'Запустить 3D / Play 3D';
+  }
+  if (motion3D) startFrame();
+  else { stopFrame(); renderStaticFrame(); }
+}
+function initMotionToggle() {
+  if ((!scene && !glbScene) || document.getElementById('motionToggle')) return;
+  const toggle = document.createElement('button');
+  toggle.id = 'motionToggle';
+  toggle.className = 'motion-toggle';
+  toggle.type = 'button';
+  toggle.textContent = '3D';
+  toggle.setAttribute('aria-pressed', 'true');
+  toggle.setAttribute('aria-label', 'Пауза 3D-анимации / Pause 3D animation');
+  toggle.title = 'Пауза 3D / Pause 3D';
+  toggle.addEventListener('click', () => setMotion3D(!motion3D));
+  document.body.append(toggle);
+}
+initMotionToggle();
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && frameId !== null) { cancelAnimationFrame(frameId); frameId = null; }
+  if (document.hidden) stopFrame();
   else startFrame();
 });
-if (reduceMotion) {
-  glbScene?.render(0, smooth, 0);
-  scene?.render(0, smooth, 0);
-} else startFrame();
+startFrame();
 window.HilsetI18n?.init();
